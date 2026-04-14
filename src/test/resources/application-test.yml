@@ -1,0 +1,30 @@
+ibm:
+  mq:
+    host: 127.0.0.1
+    port: 1414
+    channel: DEV.APP.SVRCONN
+    queue-manager: QM1
+    user: app
+    password: passw0rd
+    hosts:
+      - 127.0.0.1
+      - 127.0.0.2
+    monitor-interval-seconds: 60
+    queue:
+      inbound: TEST.QUEUE
+
+spring:
+  jms:
+    listener:
+      auto-startup: false
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+
+logging:
+  level:
+    com.example: DEBUG
+    com.ibm.mq: WARN

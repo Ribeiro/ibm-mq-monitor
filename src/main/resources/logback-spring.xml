@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<configuration>
+
+    <!-- ================================================================
+         Properties
+         ================================================================ -->
+    <property name="LOG_PATTERN"
+              value="%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level %logger{36} - %msg%n"/>
+
+    <property name="LOG_PATH"  value="logs"/>
+    <property name="LOG_FILE"  value="${LOG_PATH}/ibm-mq-monitor"/>
+
+    <!-- ================================================================
+         Appenders
+         ================================================================ -->
+
+    <!-- Console (all environments) -->
+    <appender name="CONSOLE" class="ch.qos.logback.core.ConsoleAppender">
+        <encoder>
+            <pattern>${LOG_PATTERN}</pattern>
+            <charset>UTF-8</charset>
+        </encoder>
+    </appender>
+
+    <!-- Rolling file appender (production) -->
+    <appender name="FILE" class="ch.qos.logback.core.rolling.RollingFileAppender">
+        <file>${LOG_FILE}.log</file>
+        <rollingPolicy class="ch.qos.logback.core.rolling.TimeBasedRollingPolicy">
+            <!-- Roll over daily, keep 30 days, max total size 1 GB -->
+            <fileNamePattern>${LOG_FILE}.%d{yyyy-MM-dd}.%i.log.gz</fileNamePattern>
+            <timeBasedFileNamingAndTriggeringPolicy
+                    class="ch.qos.logback.core.rolling.SizeAndTimeBasedFNATP">
+                <maxFileSize>50MB</maxFileSize>
+            </timeBasedFileNamingAndTriggeringPolicy>
+            <maxHistory>30</maxHistory>
+            <totalSizeCap>1GB</totalSizeCap>
+        </rollingPolicy>
+        <encoder>
+            <pattern>${LOG_PATTERN}</pattern>
+            <charset>UTF-8</charset>
+        </encoder>
+    </appender>
+
+    <!-- Async wrapper for FILE (non-blocking I/O) -->
+    <appender name="ASYNC_FILE" class="ch.qos.logback.classic.AsyncAppender">
+        <appender-ref ref="FILE"/>
+        <queueSize>512</queueSize>
+        <discardingThreshold>0</discardingThreshold>
+    </appender>
+
+    <!-- ================================================================
+         Spring profile: local / dev → CONSOLE only, DEBUG for com.example
+         ================================================================ -->
+    <springProfile name="local,dev">
+        <logger name="com.example" level="DEBUG"/>
+        <logger name="org.springframework.jms" level="DEBUG"/>
+        <logger name="com.ibm.mq" level="INFO"/>
+
+        <root level="INFO">
+            <appender-ref ref="CONSOLE"/>
+        </root>
+    </springProfile>
+
+    <!-- ================================================================
+         Spring profile: test → CONSOLE only, suppress IBM MQ noise
+         ================================================================ -->
+    <springProfile name="test">
+        <logger name="com.example" level="DEBUG"/>
+        <logger name="com.ibm.mq" level="WARN"/>
+        <logger name="org.testcontainers" level="INFO"/>
+        <logger name="tc.icr.io" level="INFO"/>
+
+        <root level="INFO">
+            <appender-ref ref="CONSOLE"/>
+        </root>
+    </springProfile>
+
+    <!-- ================================================================
+         Spring profile: prod → CONSOLE + async FILE, INFO by default
+         ================================================================ -->
+    <springProfile name="prod">
+        <logger name="com.example" level="INFO"/>
+        <logger name="com.ibm.mq" level="WARN"/>
+
+        <root level="WARN">
+            <appender-ref ref="CONSOLE"/>
+            <appender-ref ref="ASYNC_FILE"/>
+        </root>
+    </springProfile>
+
+    <!-- ================================================================
+         Default (no profile active) → CONSOLE, INFO
+         ================================================================ -->
+    <springProfile name="!local &amp; !dev &amp; !test &amp; !prod">
+        <logger name="com.example" level="INFO"/>
+        <logger name="com.ibm.mq" level="WARN"/>
+
+        <root level="INFO">
+            <appender-ref ref="CONSOLE"/>
+        </root>
+    </springProfile>
+
+</configuration>

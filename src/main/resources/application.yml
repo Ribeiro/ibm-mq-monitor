@@ -1,0 +1,41 @@
+# ============================================================
+# IBM MQ — propriedades lidas pelo mq-jms-spring-boot-starter
+# e também pela nossa IbmMqProperties (@ConfigurationProperties)
+# ============================================================
+ibm:
+  mq:
+    # Host inicial (o starter usa o primeiro da lista para auto-configuração)
+    host: 127.0.0.1
+    port: 1414
+    channel: DEV.APP.SVRCONN
+    queue-manager: QM1
+    user: app
+    password: passw0rd
+
+    # Propriedades extras da nossa configuração
+    hosts:
+      - 127.0.0.1
+      - 192.168.1.2
+      - 10.0.0.3
+    monitor-interval-seconds: 10
+    queue:
+      inbound: DEV.QUEUE.1
+
+spring:
+  jms:
+    listener:
+      auto-startup: true
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health, info, metrics
+  endpoint:
+    health:
+      show-details: always
+
+logging:
+  level:
+    com.example: INFO
+    com.ibm.mq: WARN

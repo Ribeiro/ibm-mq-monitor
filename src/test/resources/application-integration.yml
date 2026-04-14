@@ -1,0 +1,36 @@
+# This file is loaded by Spring during integration tests.
+# The actual host/port values are overridden programmatically by @TestConfiguration
+# inside each integration test class, using the dynamic Testcontainers port.
+
+ibm:
+  mq:
+    hosts:
+      - 127.0.0.1
+    port: 1414
+    channel: DEV.APP.SVRCONN
+    queueManager: QM1
+    user: app
+    password: passw0rd
+    monitor-interval-seconds: 60
+    queue:
+      inbound: DEV.QUEUE.1
+
+spring:
+  jms:
+    listener:
+      auto-startup: true
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health, info
+  endpoint:
+    health:
+      show-details: always
+
+logging:
+  level:
+    com.example: DEBUG
+    com.ibm.mq: WARN
+    org.testcontainers: INFO
